@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BDV Manager - SAK EP Kopkar AKM V2</title>
+    <title>BDV Manager - Multi Entitas</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -58,7 +58,7 @@
     <div id="toast-container" class="fixed top-5 right-5 z-[70] flex flex-col gap-3"></div>
     <div id="loading-overlay" class="hidden fixed inset-0 z-[60] flex items-center justify-center flex-col transition-opacity duration-300">
         <div class="relative"><div class="w-16 h-16 border-4 border-slate-200 border-t-emerald-600 rounded-full animate-spin"></div><div class="absolute inset-0 flex items-center justify-center text-emerald-600 text-xl font-bold">A</div></div>
-        <p id="loading-text" class="mt-4 text-slate-600 font-medium animate-pulse">Sinkronisasi Data SAK EP Kopkar AKM V2...</p>
+        <p id="loading-text" class="mt-4 text-slate-600 font-medium animate-pulse">Sinkronisasi Data Server...</p>
     </div>
 
     <!-- DETAIL MODAL -->
@@ -88,7 +88,7 @@
     <header class="hidden md:flex bg-white border-b border-slate-200 h-18 items-center px-8 justify-between z-10 sticky top-0 shadow-sm">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 bg-gradient-to-br from-emerald-600 to-teal-600 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-emerald-200">A</div>
-            <div><h1 class="font-bold text-slate-800 leading-tight text-lg">BDV Manager</h1><p class="text-xs text-slate-500 font-medium">SAK EP Kopkar AKM</p></div>
+            <div><h1 class="font-bold text-slate-800 leading-tight text-lg">BDV Manager</h1><p class="text-xs text-slate-500 font-medium">Multi Entitas</p></div>
         </div>
         <div class="flex bg-slate-100 p-1 rounded-xl">
             <button onclick="switchTab('dashboard')" id="desk-nav-dashboard" class="px-5 py-2 rounded-lg text-sm font-medium transition-all">Dashboard</button>
@@ -129,9 +129,18 @@
                 <div class="space-y-4">
                     <h4 class="text-xs font-bold text-emerald-600 uppercase tracking-wider border-b pb-2">Identitas Dokumen</h4>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                        <div class="space-y-1"><label class="text-xs font-bold text-slate-500 uppercase flex justify-between"><span>Nomor BDV</span><span class="text-emerald-500 text-[10px] cursor-pointer hover:underline" onclick="generateAutoID()">🔄 Auto-Generate</span></label><input id="in-no" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition font-medium text-emerald-800 placeholder-slate-400" placeholder="Otomatis..."></div>
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-slate-500 uppercase flex justify-between">Perusahaan / Entitas</label>
+                            <select id="in-company" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 outline-none font-medium text-emerald-800 transition" onchange="generateAutoID()">
+                                <option value="AKM">Kopkar AKM</option>
+                                <option value="ADM">Adamart</option>
+                                <option value="KTR">Kopkarindo Travel</option>
+                                <option value="MBK">PT MBK</option>
+                            </select>
+                        </div>
                         <div class="space-y-1"><label class="text-xs font-bold text-slate-500 uppercase">Tanggal</label><input id="in-date" type="date" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition" onchange="generateAutoID()"></div>
-                        <div class="md:col-span-2 space-y-1"><label class="text-xs font-bold text-slate-500 uppercase">Dibayar Kepada</label><input id="in-paid" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none transition" placeholder="Nama Penerima / Supplier"></div>
+                        <div class="space-y-1"><label class="text-xs font-bold text-slate-500 uppercase flex justify-between"><span>Nomor BDV</span><span class="text-emerald-500 text-[10px] cursor-pointer hover:underline" onclick="generateAutoID()">🔄 Auto-Generate</span></label><input id="in-no" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition font-medium text-emerald-800 placeholder-slate-400" placeholder="Otomatis..."></div>
+                        <div class="space-y-1"><label class="text-xs font-bold text-slate-500 uppercase">Dibayar Kepada</label><input id="in-paid" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none transition" placeholder="Nama Penerima / Supplier"></div>
                     </div>
                 </div>
                 <div class="space-y-4">
@@ -180,7 +189,7 @@
             </div>
         </section>
 
-        <!-- REPORT SAK EP VIEW (NEW) -->
+        <!-- REPORT SAK EP VIEW -->
         <section id="view-cashflow" class="hidden max-w-5xl mx-auto p-4 md:p-8 space-y-6">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div><h2 class="text-2xl font-bold text-slate-800">Laporan Format SAK EP</h2><p class="text-xs text-slate-500">Rekapitulasi untuk entry ke Jurnal Umum</p></div>
@@ -191,7 +200,6 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <!-- Summary Cards -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm">
                     <div class="text-xs font-bold text-slate-400 uppercase mb-1">Pengeluaran Biaya (SHU)</div>
                     <div class="text-2xl font-bold text-red-600" id="cf-total-opr">Rp 0</div>
@@ -209,7 +217,6 @@
                 </div>
             </div>
 
-            <!-- Detailed Table SAK EP -->
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="p-5 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
                     <h3 class="font-bold text-slate-700">Rincian Akun (Mapping ke SAK EP)</h3>
@@ -224,15 +231,13 @@
                                 <th class="p-4 text-right pr-6">Jumlah Debit</th>
                             </tr>
                         </thead>
-                        <tbody id="cf-table-body" class="divide-y divide-slate-100">
-                            <!-- Populated by JS -->
-                        </tbody>
+                        <tbody id="cf-table-body" class="divide-y divide-slate-100"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- PRINT PREVIEW (SPLIT MODE) -->
+        <!-- PRINT PREVIEW -->
         <section id="view-print" class="hidden max-w-5xl mx-auto pb-24 md:pb-10 p-4">
             <div class="no-print sticky top-4 z-30 bg-white/90 backdrop-blur-md p-2 rounded-2xl border border-slate-200 shadow-xl mb-8 flex flex-col md:flex-row justify-between gap-3">
                 <div class="flex bg-slate-100 p-1 rounded-xl w-full md:w-auto">
@@ -249,7 +254,7 @@
                 <!-- VOUCHER -->
                 <div id="print-voucher-container" class="doc-container active-doc">
                     <div class="voucher-box relative p-12">
-                        <div class="flex justify-between border-b-2 border-black pb-4 mb-6"><div><h1 class="text-2xl font-bold tracking-widest font-serif">BANK DISTRIBUTION VOUCHER</h1><p class="font-bold text-md mt-1 tracking-wide">Koperasi Karyawan Adaro Karya Mandiri</p></div><div class="text-right text-sm font-mono mt-2"><div class="mb-1"><span class="font-bold mr-2">NO:</span><span id="v-no"></span></div><div><span class="font-bold mr-2">TGL:</span><span id="v-date"></span></div></div></div>
+                        <div class="flex justify-between border-b-2 border-black pb-4 mb-6"><div><h1 class="text-2xl font-bold tracking-widest font-serif">BANK DISTRIBUTION VOUCHER</h1><p id="v-company" class="font-bold text-md mt-1 tracking-wide uppercase">Koperasi Karyawan Adaro Karya Mandiri</p></div><div class="text-right text-sm font-mono mt-2"><div class="mb-1"><span class="font-bold mr-2">NO:</span><span id="v-no"></span></div><div><span class="font-bold mr-2">TGL:</span><span id="v-date"></span></div></div></div>
                         <div class="mb-6 text-sm font-serif grid gap-1.5"><div class="grid grid-cols-[120px_1fr]"><span>BANK</span><span>: <span id="v-bank"></span></span></div><div class="grid grid-cols-[120px_1fr]"><span>REKENING</span><span>: <span id="v-rek"></span></span></div><div class="grid grid-cols-[120px_1fr]"><span>NO BG/CEK</span><span>: <span id="v-bg"></span></span></div></div>
                         <div class="border-2 border-black p-5 mb-6 text-sm font-serif"><div class="grid grid-cols-[120px_1fr] mb-4 items-start"><span class="font-bold pt-1">KEPADA</span><div class="border-b border-dotted border-black pb-1 uppercase font-bold tracking-wide" id="v-paid"></div></div><div class="grid grid-cols-[120px_1fr] mb-4 items-start"><span class="font-bold pt-1">JUMLAH</span><div class="bg-gray-100 p-2 font-bold border border-gray-400 italic tracking-wide" id="v-terbilang"></div></div><div class="grid grid-cols-[120px_1fr] items-start"><span class="font-bold pt-1">METODE</span><div class="border-b border-dotted border-black pb-1" id="v-method"></div></div></div>
                         <table class="w-full text-sm border border-black mb-10 font-serif"><thead class="bg-gray-200 font-bold border-b border-black"><tr><td class="p-2 border-r border-black w-24 text-center">KODE</td><td class="p-2 border-r border-black">KETERANGAN</td><td class="p-2 text-right w-40">JUMLAH</td></tr></thead><tbody id="v-rows"></tbody><tfoot class="font-bold border-t border-black bg-gray-100"><tr><td colspan="2" class="p-2 text-right border-r border-black">TOTAL</td><td class="p-2 text-right font-mono" id="v-total"></td></tr></tfoot></table>
@@ -262,7 +267,7 @@
                         <div class="flex justify-between border-b-2 border-black pb-4 mb-8"><div><h1 class="text-2xl font-bold tracking-widest font-serif">TANDA TERIMA / ARSIP</h1><p class="font-bold text-sm mt-1">Bukti Pengeluaran Kas/Bank</p></div><div class="text-right text-sm font-mono mt-2"><div class="mb-1"><span class="font-bold mr-2">REF:</span><span id="r-no"></span></div><div><span class="font-bold mr-2">TGL:</span><span id="r-date"></span></div></div></div>
                         <div class="border-2 border-black p-8 bg-slate-50/50 mb-12">
                             <div class="grid grid-cols-[140px_20px_1fr] gap-y-5 text-sm font-serif items-start">
-                                <div class="font-bold pt-1">Telah Terima Dari</div><div class="text-center font-bold pt-1">:</div><div class="border-b border-black uppercase font-bold text-lg pb-1 tracking-wide">KOPERASI KARYAWAN ADARO KARYA MANDIRI</div>
+                                <div class="font-bold pt-1">Telah Terima Dari</div><div class="text-center font-bold pt-1">:</div><div id="r-company" class="border-b border-black uppercase font-bold text-lg pb-1 tracking-wide">KOPERASI KARYAWAN ADARO KARYA MANDIRI</div>
                                 <div class="font-bold pt-1">Uang Sejumlah</div><div class="text-center font-bold pt-1">:</div><div class="border-b border-black italic bg-white px-3 py-1 shadow-sm tracking-wide" id="r-terbilang"></div>
                                 <div class="font-bold pt-2">Guna Membayar</div><div class="text-center font-bold pt-2">:</div><div class="border-b border-black pb-4 bg-white px-4 pt-4 shadow-sm min-h-[100px]"><table class="w-full text-sm border-collapse" id="r-desc-table"></table></div>
                                 <div class="font-bold text-xl mt-4">TOTAL</div><div class="text-center font-bold text-xl mt-4">:</div><div class="mt-4"><div class="border-2 border-black bg-white font-bold text-xl px-6 py-2 inline-block min-w-[200px] text-right shadow-sm font-mono" id="r-total">Rp 0</div></div>
@@ -289,25 +294,17 @@
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxiyza5F1TUoanF_1d2EYN-JhHoWT_urrEnT4VDbV4t_TXiGxO3tJn6fHjtLHZYXeT4RQ/exec'; 
         let db = [], items = [];
 
-        // --- UPDATED COA SAK EP KOPKAR AKM ---
-        // Bersumber dari Laporan Posisi Keuangan (Neraca) & Common Expense
         const coaList = [
-            // I. KEWAJIBAN (Pembayaran Utang & Simpanan)
             {c:'II.2.1', n:'Simpanan Sukarela', cat:'Kewajiban Jangka Pendek'},
             {c:'II.2.2', n:'Simpanan Sukarela Berjangka', cat:'Kewajiban Jangka Pendek'},
             {c:'II.1', n:'Utang Bunga', cat:'Kewajiban Jangka Pendek'},
             {c:'II.3.2', n:'Dana Sosial', cat:'Dana-Dana'},
             {c:'II.3.3', n:'Dana Pembangunan', cat:'Dana-Dana'},
-            
-            // II. ASET TETAP & TAK BERWUJUD (Belanja Modal/Capex)
             {c:'I.9.1', n:'Program Komputer & Aplikasi', cat:'Aset Tak Berwujud'},
             {c:'I.2.4.1', n:'Tanah', cat:'Aset Tetap'},
             {c:'I.2.4.2', n:'Bangunan', cat:'Aset Tetap'},
             {c:'I.2.4.3', n:'Kendaraan', cat:'Aset Tetap'},
             {c:'I.2.4.4', n:'Inventaris & Peralatan', cat:'Aset Tetap'},
-
-            // III. BEBAN (Operasional Rutin - Estimasi SAK EP)
-            // Dari Excel: V.3 Beban Usaha
             {c:'V.3.1', n:'Beban Operasional (Gaji)', cat:'Beban Usaha'},
             {c:'V.3.2', n:'Beban ATK', cat:'Beban Usaha'},
             {c:'V.3.3', n:'Biaya Pra Audit', cat:'Beban Usaha'},
@@ -323,17 +320,12 @@
             {c:'V.3.14', n:'Perbaikan Peralatan', cat:'Beban Usaha'},
             {c:'V.3.15', n:'Biaya Perlengkapan', cat:'Beban Usaha'},
             {c:'V.3.24', n:'Beban GPS', cat:'Beban Usaha'},
-
-            // Dari Excel: V.9 Beban Perkoperasian
             {c:'V.9.1', n:'Beban Honor Pengurus', cat:'Perkoperasian'},
             {c:'V.9.3', n:'Biaya RAT', cat:'Perkoperasian'},
             {c:'V.9.4', n:'Biaya Administrasi Bank', cat:'Perkoperasian'},
-            
-            // Dari Excel: Beban Pokok
             {c:'V.1.1', n:'Jasa Simpanan Sukarela', cat:'Beban Pokok'}
         ];
 
-        // Mapping Nama Bank untuk Dropdown Input
         const bankMap = {
             'I.1.1.1': 'Kas Kecil AKM',
             'I.1.1.2': 'Kas Kecil Tiket',
@@ -344,6 +336,13 @@
             'I.1.2.3': 'Bank Mandiri Giro',
             'I.1.2.4': 'BNI Giro',
             'I.1.2.5': 'BRI Giro'
+        };
+
+        const companyMap = {
+            'AKM': 'Koperasi Karyawan Adaro Karya Mandiri',
+            'ADM': 'Adamart',
+            'KTR': 'Kopkarindo Travel',
+            'MBK': 'PT MBK'
         };
 
         window.onload = () => { initForm(); if(SCRIPT_URL.includes('/exec')) fetchCloudData(); };
@@ -365,12 +364,13 @@
 
         function generateAutoID() {
             const dateInput = document.getElementById('in-date').value; 
+            const comp = document.getElementById('in-company').value || 'AKM';
             if(!dateInput) return;
             const d = new Date(dateInput); 
             const mRom = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][d.getMonth()];
             let max = 0; 
             db.forEach(x => { const n = parseInt(x.id.split('/')[0]); if(!isNaN(n) && n > max) max = n; });
-            document.getElementById('in-no').value = `${String(max+1).padStart(2,'0')}/BDV/AKM/${mRom}/${d.getFullYear()}`;
+            document.getElementById('in-no').value = `${String(max+1).padStart(2,'0')}/BDV/${comp}/${mRom}/${d.getFullYear()}`;
         }
 
         function fetchCloudData() {
@@ -399,13 +399,11 @@
             ['dashboard','input','list','print','cashflow'].forEach(id=>document.getElementById('view-'+id).classList.add('hidden'));
             document.getElementById('view-'+t).classList.remove('hidden');
             
-            // Desktop Nav
             ['dashboard','input','list','cashflow'].forEach(id=>{ 
                 const b=document.getElementById('desk-nav-'+id); 
                 if(b) b.className=id===t?'px-5 py-2 rounded-lg text-sm font-bold bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100':'px-5 py-2 rounded-lg text-sm font-medium hover:bg-slate-50 text-slate-500'; 
             });
             
-            // Mobile Nav
             ['dashboard','input','list','cashflow'].forEach(id=>{ 
                 const b=document.getElementById('mob-nav-'+id); 
                 if(b && id!=='input') { 
@@ -436,6 +434,7 @@
             document.getElementById('in-date').valueAsDate=new Date(); 
             const d=new Date(); 
             document.getElementById('dashboard-filter-month').value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`; 
+            document.getElementById('in-company').value='AKM';
             items=[]; 
             addMsg(); 
             generateAutoID(); 
@@ -479,8 +478,9 @@
             
             const rec={ 
                 id:document.getElementById('in-no').value, 
+                company:document.getElementById('in-company').value,
                 date:document.getElementById('in-date').value, 
-                bank:bankName, // Save Human Readable Bank Name
+                bank:bankName,
                 rekening:document.getElementById('in-rek').value, 
                 bg:document.getElementById('in-bg').value, 
                 method:document.getElementById('in-method').value, 
@@ -488,7 +488,7 @@
                 details:[...items] 
             }; 
             
-            db.push(rec); // Optimistic UI
+            db.push(rec); 
             document.getElementById('loading-overlay').classList.remove('hidden'); 
             
             fetch(SCRIPT_URL, {
@@ -524,18 +524,23 @@
             }).join('');
         }
 
-        // NEW: Populate Data Function
         function populateDocData(id) {
             const d=db.find(x=>x.id===id); if(!d) return null;
             const t=d.details.reduce((a,b)=>a+(b.amount||0),0); 
             const ter=terbilang(t)+" Rupiah";
             
+            const compCode = d.company || 'AKM';
+            const compName = companyMap[compCode] || companyMap['AKM'];
+
             ['v-no','r-no'].forEach(i=>document.getElementById(i).innerText=d.id); 
             ['v-date','r-date'].forEach(i=>document.getElementById(i).innerText=d.date); 
             ['v-paid'].forEach(i=>document.getElementById(i).innerText=d.paidTo); 
             ['v-total','r-total'].forEach(i=>document.getElementById(i).innerText=fmtRp(t)); 
             ['v-terbilang','r-terbilang'].forEach(i=>document.getElementById(i).innerText=ter);
             
+            document.getElementById('v-company').innerText=compName;
+            document.getElementById('r-company').innerText=compName.toUpperCase();
+
             document.getElementById('v-bank').innerText=d.bank; 
             document.getElementById('v-rek').innerText=d.rekening; 
             document.getElementById('v-bg').innerText=d.bg; 
@@ -595,12 +600,11 @@
             new Chart(ctx,{ type:'doughnut', data:{ labels:Object.keys(cats), datasets:[{ data:Object.values(cats), backgroundColor:['#059669','#10B981','#34D399','#6EE7B7','#A7F3D0'], borderWidth:0, hoverOffset:4 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:'bottom',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:6,font:{size:11,family:'Inter'}}} }, cutout:'75%' } }); 
         }
 
-        // --- UPDATED REPORTING SAK EP ---
         function renderCashflow() {
             const m = document.getElementById('dashboard-filter-month').value;
-            let totalOpr = 0; // Biaya (V)
-            let totalFin = 0; // Kewajiban/Aset (II / I)
-            let totalAset = 0; // Aset (I.2)
+            let totalOpr = 0; 
+            let totalFin = 0; 
+            let totalAset = 0; 
             const summary = {};
 
             db.forEach(x => {
@@ -633,7 +637,7 @@
             rows.forEach(r => {
                 const isExp = r.code.startsWith('V');
                 const isAsset = r.code.startsWith('I.2') || r.code.startsWith('I.9');
-                let badgeColor = 'bg-blue-50 text-blue-700'; // Default Liabilitas
+                let badgeColor = 'bg-blue-50 text-blue-700'; 
                 if(isExp) badgeColor = 'bg-red-50 text-red-700';
                 if(isAsset) badgeColor = 'bg-emerald-50 text-emerald-700';
                 
