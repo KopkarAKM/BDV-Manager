@@ -93,7 +93,7 @@
                 <div><h1 class="font-bold text-slate-800 leading-tight text-lg">BDV Manager</h1><p class="text-xs text-slate-500 font-medium">Sistem Terpadu</p></div>
             </div>
             
-            <!-- GLOBAL UNIT SELECTOR (VISIBLE MOBILE & DESKTOP) -->
+            <!-- GLOBAL UNIT SELECTOR -->
             <div class="bg-slate-100 p-1 rounded-xl flex items-center">
                 <select id="global-bu-selector" onchange="changeBU(this.value)" class="bg-transparent border-none text-emerald-700 font-bold text-sm outline-none cursor-pointer py-1 pl-2 pr-1">
                     <option value="AKM">Kopkar AKM</option>
@@ -344,7 +344,6 @@
 
         window.onload = () => { initForm(); if(SCRIPT_URL.includes('/exec')) fetchCloudData(); };
 
-        // Handle Change Unit Bisnis
         function changeBU(buCode) {
             currentBU = buCode;
             const buName = BU_CONFIG[buCode].name;
@@ -352,7 +351,6 @@
             document.getElementById('form-bu-badge').innerText = buName;
             document.getElementById('list-bu-subtitle').innerText = 'Unit: ' + buName;
             
-            // Refresh views
             generateAutoID();
             updateDashboard();
             renderTable();
@@ -368,12 +366,21 @@
             document.getElementById('toast-container').appendChild(box); setTimeout(() => { box.remove(); }, 3000);
         }
 
+        // --- UPDATE PENTING: Dukungan untuk nilai Minus (-) pada Formatter ---
         function formatInputCurrency(input) {
-            let val = input.value.replace(/\D/g, ''); 
-            if (val === '') { input.value = ''; return 0; }
+            let isNegative = input.value.startsWith('-'); // Deteksi tanda minus
+            let val = input.value.replace(/\D/g, ''); // Hapus semua selain angka
+            
+            if (val === '') { 
+                input.value = isNegative ? '-' : ''; 
+                return 0; 
+            }
+            
             const num = parseInt(val, 10); 
-            input.value = new Intl.NumberFormat('id-ID').format(num); 
-            return num;
+            // Sisipkan kembali minus di depan format Rupiah
+            input.value = (isNegative ? '-' : '') + new Intl.NumberFormat('id-ID').format(num); 
+            
+            return isNegative ? -num : num;
         }
 
         function generateAutoID() {
@@ -384,7 +391,7 @@
             
             let max = 0; 
             db.forEach(x => { 
-                const dataBU = x.bu || 'AKM'; // legacy
+                const dataBU = x.bu || 'AKM';
                 if (dataBU === currentBU) {
                     const n = parseInt(x.id.split('/')[0]); 
                     if(!isNaN(n) && n > max) max = n; 
@@ -461,7 +468,15 @@
 
         function addMsg() { items.push({id:Date.now(),code:'',desc:'',amount:0}); renderRows(); }
         function delMsg(id) { if(items.length>1) items=items.filter(x=>x.id!==id); renderRows(); }
-        function upMsg(id,k,v) { const i=items.find(x=>x.id===id); if(i){ i[k]=k==='amount'?parseFloat(v.replace(/\./g,''))||0:v; renderTotal(); } }
+        
+        // --- UPDATE PENTING: Kalkulasi Parse Float Aman dengan Tanda Minus ---
+        function upMsg(id,k,v) { 
+            const i=items.find(x=>x.id===id); 
+            if(i){ 
+                i[k]=k==='amount' ? (parseFloat(v.replace(/\./g,'')) || 0) : v; 
+                renderTotal(); 
+            } 
+        }
         
         function renderRows() { 
             document.getElementById('in-list').innerHTML=items.map(i=>`
@@ -479,7 +494,11 @@
             renderTotal(); 
         }
         
-        function renderTotal() { const t=items.reduce((a,b)=>a+b.amount,0); document.getElementById('in-total').innerText=fmtRp(t); document.getElementById('in-terbilang').innerText=terbilang(t)+" Rupiah"; }
+        function renderTotal() { 
+            const t=items.reduce((a,b)=>a+b.amount,0); 
+            document.getElementById('in-total').innerText=fmtRp(t); 
+            document.getElementById('in-terbilang').innerText=terbilang(t).trim()+" Rupiah"; 
+        }
         
         function resetForm() { 
             document.querySelectorAll('#view-input input[type="text"]').forEach(i=>i.value=''); 
@@ -489,10 +508,12 @@
         
         function submitData() { 
             const t=items.reduce((a,b)=>a+b.amount,0); 
-            if(t<=0) return showToast("Mohon isi nominal pembayaran","error"); 
+            // Kita mengubah validasi ini: total pembayaran tidak boleh tepat nol, 
+            // tapi boleh minus jika secara konseptual adalah pencatatan pengembalian dana
+            if(t===0) return showToast("Total pembayaran tidak boleh Rp 0","error"); 
             
             const rec={ 
-                bu: currentBU, // Assign Business Unit
+                bu: currentBU, 
                 id:document.getElementById('in-no').value, 
                 date:document.getElementById('in-date').value, 
                 bank:document.getElementById('in-bank').value, 
@@ -503,7 +524,7 @@
                 details:[...items] 
             }; 
             
-            db.push(rec); // Optimistic UI
+            db.push(rec); 
             document.getElementById('loading-overlay').classList.remove('hidden'); 
             
             fetch(SCRIPT_URL, {
@@ -527,7 +548,7 @@
         function renderTable() {
             const q = document.getElementById('search').value.toLowerCase(); 
             const flt = db.slice().reverse().filter(x => {
-                const dataBU = x.bu || 'AKM'; // Fallback to AKM for legacy data
+                const dataBU = x.bu || 'AKM';
                 return dataBU === currentBU && (x.id+x.paidTo).toLowerCase().includes(q);
             });
             
@@ -545,11 +566,10 @@
         function populateDocData(id) {
             const d=db.find(x=>x.id===id); if(!d) return null;
             const t=d.details.reduce((a,b)=>a+(b.amount||0),0); 
-            const ter=terbilang(t)+" Rupiah";
+            const ter=terbilang(t).trim()+" Rupiah";
             const dataBU = d.bu || 'AKM';
             const printTitle = BU_CONFIG[dataBU].printName;
             
-            // Set Dynamic Header for Print
             document.getElementById('print-v-bu-name').innerText = printTitle;
             document.getElementById('print-r-bu-name').innerText = printTitle.toUpperCase();
 
@@ -599,8 +619,8 @@
             
             db.forEach(x=>{ 
                 const dataBU = x.bu || 'AKM';
-                if (dataBU !== currentBU) return; // Filter by BU
-                if(m&&!x.date.startsWith(m))return; // Filter by Date
+                if (dataBU !== currentBU) return; 
+                if(m&&!x.date.startsWith(m))return; 
 
                 const t=x.details.reduce((a,b)=>a+(b.amount||0),0); 
                 tot+=t; c++; 
@@ -629,7 +649,7 @@
 
             db.forEach(x => {
                 const dataBU = x.bu || 'AKM';
-                if (dataBU !== currentBU) return; // Filter by BU
+                if (dataBU !== currentBU) return; 
                 if (m && !x.date.startsWith(m)) return;
 
                 x.details.forEach(d => {
@@ -678,7 +698,23 @@
         
         function resetDashboardFilter() { document.getElementById('dashboard-filter-month').value=''; updateDashboard(); renderCashflow(); }
         function fmtRp(n) { return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n); }
-        function terbilang(n) { const a=Math.abs(n),b=['','Satu','Dua','Tiga','Empat','Lima','Enam','Tujuh','Delapan','Sembilan','Sepuluh','Sebelas']; if(a<12)return ' '+b[a]; if(a<20)return terbilang(a-10)+' Belas'; if(a<100)return terbilang(Math.floor(a/10))+' Puluh'+terbilang(a%10); if(a<200)return ' Seratus'+terbilang(a-100); if(a<1000)return terbilang(Math.floor(a/100))+' Ratus'+terbilang(a%100); if(a<2000)return ' Seribu'+terbilang(a-1000); if(a<1000000)return terbilang(Math.floor(a/1000))+' Ribu'+terbilang(a%1000); if(a<1000000000)return terbilang(Math.floor(a/1000000))+' Juta'+terbilang(a%1000000); return ''; }
+        
+        // --- UPDATE PENTING: Kalkulasi Teks Terbilang untuk Nilai Minus ---
+        function terbilang(n) { 
+            if (n === 0) return 'Nol';
+            if (n < 0) return 'Minus' + terbilang(Math.abs(n));
+            
+            const a=Math.abs(n),b=['','Satu','Dua','Tiga','Empat','Lima','Enam','Tujuh','Delapan','Sembilan','Sepuluh','Sebelas']; 
+            if(a<12)return ' '+b[a]; 
+            if(a<20)return terbilang(a-10)+' Belas'; 
+            if(a<100)return terbilang(Math.floor(a/10))+' Puluh'+terbilang(a%10); 
+            if(a<200)return ' Seratus'+terbilang(a-100); 
+            if(a<1000)return terbilang(Math.floor(a/100))+' Ratus'+terbilang(a%100); 
+            if(a<2000)return ' Seribu'+terbilang(a-1000); 
+            if(a<1000000)return terbilang(Math.floor(a/1000))+' Ribu'+terbilang(a%1000); 
+            if(a<1000000000)return terbilang(Math.floor(a/1000000))+' Juta'+terbilang(a%1000000); 
+            return ''; 
+        }
     </script>
 </body>
 </html>
