@@ -309,6 +309,23 @@
         };
         let currentBU = 'AKM'; // Default
 
+        // Normalisasi data lama dan pemberian kunci unik per baris.
+        // Data lama dapat tidak memiliki field "bu" dan memakai kode KOPKAR.
+        function normalizeBU(value, id='') {
+            const raw = String(value || '').trim().toUpperCase();
+            const idMatch = String(id || '').match(/\/BDV\/([^/]+)\//i);
+            const code = raw || (idMatch ? idMatch[1].toUpperCase() : 'AKM');
+            return code === 'KOPKAR' ? 'AKM' : (BU_CONFIG[code] ? code : 'AKM');
+        }
+
+        function normalizeDatabase(records) {
+            return (Array.isArray(records) ? records : []).map((record, index) => ({
+                ...record,
+                bu: normalizeBU(record.bu, record.id),
+                _rowKey: `row-${index}`
+            }));
+        }
+
         // --- COA SAK EP ---
         const coaList = [
             {c:'II.2.1', n:'Simpanan Sukarela', cat:'Kewajiban Jangka Pendek'},
@@ -405,7 +422,7 @@
             fetch(SCRIPT_URL)
                 .then(res=>res.json())
                 .then(d=>{ 
-                    db=d; 
+                    db=normalizeDatabase(d); 
                     document.getElementById('loading-overlay').classList.add('hidden'); 
                     document.getElementById('conn-status').classList.replace('bg-yellow-500','bg-emerald-500'); 
                     document.getElementById('conn-text').innerText="Online"; 
@@ -524,6 +541,7 @@
                 details:[...items] 
             }; 
             
+            rec._rowKey = `local-${Date.now()}`;
             db.push(rec); 
             document.getElementById('loading-overlay').classList.remove('hidden'); 
             
@@ -554,17 +572,17 @@
             
             document.getElementById('data-desktop-body').innerHTML = flt.map(x => { 
                 const t = x.details.reduce((a,b)=>a+(b.amount||0),0); 
-                return `<tr class="hover:bg-slate-50 transition group"><td class="p-5 font-medium text-slate-700">${x.id}</td><td class="p-5 text-slate-500">${x.date}</td><td class="p-5 text-slate-700 font-medium">${x.paidTo}</td><td class="p-5 font-bold text-slate-800 font-mono">${fmtRp(t)}</td><td class="p-5 text-right"><button onclick="goToPrint('${x.id}')" class="text-slate-400 hover:text-emerald-600 transition p-2 hover:bg-emerald-50 rounded-lg"><i class="ph ph-printer text-xl"></i></button></td></tr>`; 
+                return `<tr class="hover:bg-slate-50 transition group"><td class="p-5 font-medium text-slate-700">${x.id}</td><td class="p-5 text-slate-500">${x.date}</td><td class="p-5 text-slate-700 font-medium">${x.paidTo}</td><td class="p-5 font-bold text-slate-800 font-mono">${fmtRp(t)}</td><td class="p-5 text-right"><button onclick="goToPrint('${x._rowKey}')" class="text-slate-400 hover:text-emerald-600 transition p-2 hover:bg-emerald-50 rounded-lg"><i class="ph ph-printer text-xl"></i></button></td></tr>`; 
             }).join('');
             
             document.getElementById('data-mobile-list').innerHTML = flt.map(x => { 
                 const t = x.details.reduce((a,b)=>a+(b.amount||0),0); 
-                return `<div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 active:scale-[0.98] transition-transform" onclick="goToPrint('${x.id}')"><div class="flex justify-between items-start mb-3"><span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">${x.id}</span><span class="text-xs text-slate-400 font-medium">${x.date}</span></div><h3 class="font-bold text-slate-800 text-lg mb-1 leading-snug">${x.paidTo}</h3><div class="flex justify-between items-center mt-4 border-t border-slate-50 pt-3"><span class="font-bold text-slate-700 font-mono">${fmtRp(t)}</span><button class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-600"><i class="ph ph-printer text-lg"></i></button></div></div>`; 
+                return `<div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 active:scale-[0.98] transition-transform" onclick="goToPrint('${x._rowKey}')"><div class="flex justify-between items-start mb-3"><span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md">${x.id}</span><span class="text-xs text-slate-400 font-medium">${x.date}</span></div><h3 class="font-bold text-slate-800 text-lg mb-1 leading-snug">${x.paidTo}</h3><div class="flex justify-between items-center mt-4 border-t border-slate-50 pt-3"><span class="font-bold text-slate-700 font-mono">${fmtRp(t)}</span><button class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-600"><i class="ph ph-printer text-lg"></i></button></div></div>`; 
             }).join('');
         }
 
-        function populateDocData(id) {
-            const d=db.find(x=>x.id===id); if(!d) return null;
+        function populateDocData(rowKey) {
+            const d=db.find(x=>x._rowKey===rowKey); if(!d) return null;
             const t=d.details.reduce((a,b)=>a+(b.amount||0),0); 
             const ter=terbilang(t).trim()+" Rupiah";
             const dataBU = d.bu || 'AKM';
@@ -624,7 +642,7 @@
 
                 const t=x.details.reduce((a,b)=>a+(b.amount||0),0); 
                 tot+=t; c++; 
-                recent.push({id:x.id,to:x.paidTo,d:x.date,t:t}); 
+                recent.push({key:x._rowKey,id:x.id,to:x.paidTo,d:x.date,t:t}); 
                 x.details.forEach(d=>{
                     const cat = coaList.find(c=>c.c===d.code)?.cat || 'Lainnya';
                     cats[cat] = (cats[cat] || 0) + (d.amount||0);
@@ -635,7 +653,7 @@
             document.getElementById('stat-total-docs').innerText=c; 
             document.getElementById('stat-avg-amount').innerText=c?fmtRp(tot/c):"Rp 0"; 
             
-            document.getElementById('recent-activity-list').innerHTML=recent.reverse().slice(0,5).map(x=>`<li onclick="showDetailFromDash('${x.id}')" class="flex justify-between items-center py-3 border-b border-slate-50 last:border-0 cursor-pointer hover:bg-slate-50 transition-colors rounded-xl px-3 group"><div><div class="font-bold text-slate-700 text-sm group-hover:text-emerald-600 transition mb-0.5">${x.to}</div><div class="text-xs text-slate-400 font-medium">${x.d}</div></div><div class="text-right"><div class="font-bold text-slate-800 text-sm font-mono">${fmtRp(x.t)}</div><div class="text-[10px] text-emerald-500 font-bold opacity-0 group-hover:opacity-100 transition transform translate-x-2 group-hover:translate-x-0">Detail <i class="ph ph-caret-right"></i></div></div></li>`).join('')||'<div class="flex flex-col items-center justify-center h-full text-slate-400 py-10"><i class="ph ph-tray text-4xl mb-2 opacity-50"></i><p class="text-xs">Belum ada transaksi</p></div>'; 
+            document.getElementById('recent-activity-list').innerHTML=recent.reverse().slice(0,5).map(x=>`<li onclick="showDetailFromDash('${x.key}')" class="flex justify-between items-center py-3 border-b border-slate-50 last:border-0 cursor-pointer hover:bg-slate-50 transition-colors rounded-xl px-3 group"><div><div class="font-bold text-slate-700 text-sm group-hover:text-emerald-600 transition mb-0.5">${x.to}</div><div class="text-xs text-slate-400 font-medium">${x.d}</div></div><div class="text-right"><div class="font-bold text-slate-800 text-sm font-mono">${fmtRp(x.t)}</div><div class="text-[10px] text-emerald-500 font-bold opacity-0 group-hover:opacity-100 transition transform translate-x-2 group-hover:translate-x-0">Detail <i class="ph ph-caret-right"></i></div></div></li>`).join('')||'<div class="flex flex-col items-center justify-center h-full text-slate-400 py-10"><i class="ph ph-tray text-4xl mb-2 opacity-50"></i><p class="text-xs">Belum ada transaksi</p></div>'; 
             
             const ctx=document.getElementById('expenseChart').getContext('2d'); 
             const existingChart = Chart.getChart("expenseChart"); if (existingChart) existingChart.destroy();
